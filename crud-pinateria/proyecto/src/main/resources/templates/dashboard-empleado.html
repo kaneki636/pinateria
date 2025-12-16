@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Empleado - La Mejor Piñatería</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-dashboard {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
+
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-box {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1><i class="fas fa-user-tie"></i> Portal de Empleado</h1>
+            <p class="lead">Bienvenido al sistema de gestión de ventas e inventario.</p>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-light btn-sm mt-2"><i class="fas fa-sign-out-alt"></i> Cerrar
+                    Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <h3 class="mb-4 text-secondary border-bottom pb-2">Área de Trabajo</h3>
+
+        <div class="row g-4">
+            <!-- Ventas (POS) -->
+            <div class="col-md-4">
+                <div class="card card-dashboard p-4 text-center">
+                    <div class="icon-box text-success">
+                        <i class="fas fa-cash-register"></i>
+                    </div>
+                    <h4>Gestión de Ventas</h4>
+                    <p class="text-muted">Registrar nuevas ventas y consultar historial.</p>
+                    <div class="d-grid gap-2">
+                        <a href="/ventas" class="btn btn-outline-success">Ir a Ventas <span
+                                class="badge bg-success ms-2" th:text="${cantVentas}">0</span></a>
+                        <a href="/ventas" class="btn btn-sm btn-light">Nueva Venta Directa</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos (Inventario) -->
+            <div class="col-md-4">
+                <div class="card card-dashboard p-4 text-center">
+                    <div class="icon-box text-warning">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h4>Inventario</h4>
+                    <p class="text-muted">Consultar stock y precios de productos.</p>
+                    <div class="d-grid">
+                        <a href="/productos" class="btn btn-outline-warning text-dark">Ver Productos <span
+                                class="badge bg-warning ms-2" th:text="${cantProductos}">0</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clientes -->
+            <div class="col-md-4">
+                <div class="card card-dashboard p-4 text-center">
+                    <div class="icon-box text-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Clientes</h4>
+                    <p class="text-muted">Buscar o registrar nuevos clientes.</p>
+                    <div class="d-grid">
+                        <a href="/clientes" class="btn btn-outline-primary">Ver Clientes <span
+                                class="badge bg-primary ms-2" th:text="${cantClientes}">0</span></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pedidos -->
+            <div class="col-md-4">
+                <div class="card card-dashboard p-4 text-center">
+                    <div class="icon-box text-info">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h4>Pedidos Web</h4>
+                    <p class="text-muted">Gestionar entregas de pedidos online.</p>
+                    <div class="d-grid">
+                        <a href="/pedidos" class="btn btn-outline-info">Ver Pedidos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-4 text-muted">
+        <small>© 2025 La Piñatería - Sistema Interno</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

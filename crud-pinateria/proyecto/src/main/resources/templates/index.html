@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Children - Piñatería</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Tus estilos existentes (los mismos que tenías) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d0efff 0%, #a0d8ef 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #007bff;
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 600;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #a0e6ff;
+            transform: scale(1.1);
+        }
+
+        /* Carrusel y otros estilos... (mantén todos los que tenías) */
+        .carousel {
+            position: relative;
+            max-width: 100%;
+            margin: 2rem auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .slides {
+            display: flex;
+            width: 700%;
+            animation: slideSlow 500s infinite linear;
+            /* Ajustado a más lento como pediste antes */
+        }
+
+        .slides img {
+            width: calc(100% / 7);
+            height: 500px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        @keyframes slideSlow {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-600%);
+            }
+        }
+
+        /* Resto de estilos (about, products, testimonials, footer) igual que antes */
+        section {
+            padding: 4rem 0;
+            background: white;
+            margin: 2rem 0;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #0056b3;
+        }
+
+        .about {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.2rem;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.4s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .product-info h3 {
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial {
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 15px;
+            font-style: italic;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: background 0.3s;
+        }
+
+        .testimonial:hover {
+            background: #a0e6ff;
+        }
+
+        .testimonial p {
+            margin-bottom: 1rem;
+        }
+
+        .author {
+            font-weight: bold;
+            text-align: right;
+            color: #007bff;
+        }
+
+        footer {
+            background: #0056b3;
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .social a {
+            color: white;
+            font-size: 2rem;
+            margin: 0 1rem;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        .social a:hover {
+            color: #28a745;
+            transform: rotate(360deg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links a {
+                margin-left: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .slides img {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Happy Children 🎉</div>
+                <div class="nav-links">
+                    <a th:href="@{/}" href="index.html">Inicio</a>
+                    <a th:href="@{/cart/catalogo}">Productos</a>
+                    <a th:href="@{/login}" href="login.html">Iniciar sesión</a>
+                    <a th:href="@{/register}" href="registro.html">Crear cuenta</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Carrusel y resto del contenido igual que antes -->
+    <div class="carousel">
+        <div class="slides">
+            <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg"
+                alt="Piñata hecha a mano colorida">
+            <img src="https://m.media-amazon.com/images/S/aplus-media-library-service-media/7a40e301-9863-4edf-a684-fbfd3d9c4203.__CR0,0,970,600_PT0_SX970_V1___.jpg"
+                alt="Set de piñatas para cumpleaños">
+            <img src="https://media.istockphoto.com/id/475991424/photo/little-girl-hitting-pinata-at-birthday-party-in-suburb-backyard.jpg?s=612x612&w=0&k=20&c=zeJRwrwD8jVc6KUQ6pGK4p2NLYFZ0C32BF97vuq8UtE="
+                alt="Niños rompiendo piñata">
+            <img src="https://media.istockphoto.com/id/619970302/photo/kids-playing-with-birthday-pinata-in-decorated-garden.jpg?s=612x612&w=0&k=20&c=dd8bWoM6wRRNFhSK_oU0AIWcrGdtBTTPlqSL9fky6F4="
+                alt="Fiesta infantil con piñata">
+            <img src="https://playtivities.com/wp-content/uploads/2020/08/1-diy-pinatas-for-children-birthday-party-fb.jpg"
+                alt="Ideas DIY de piñatas">
+            <img src="https://e.staedtlercdn.com/images/V37ATSiC7OfmkTpeUunFdidWZVCp8m27cD9DVk_YDTs/w:1120/h:630/fn:Y3NtX1R1dG9yaWFsX05vcmlzX1BpbmF0YV9NaWxpZXVfbGFuZHNjYXBlXzJfNDc3YTRmYzg3OQ:t/cb:8a3587ab285213e2cb7893b1eb584dd56f05b6b7/el:1/fq:jpeg:85:avif:70:webp:80/c:4555.44:2561.4392803598:fp:0.4995:0.49925037481259/rt:force/aHR0cHM6Ly9lLnN0YWVkdGxlcmNkbi5jb20vZmlsZWFkbWluL3VzZXJfdXBsb2FkL0NvbnRlbnQvQXJ0aWNsZXMvSTQyNy1TZWxmbWFkZS1jaGVzdC1waW5hdGEtRElZLWlkZWEtZm9yLWFuLXVuZm9yZ2V0dGFibGUtY2hpbGRyZW5zLWJpcnRoZGF5LXBhcnR5L1R1dG9yaWFsX05vcmlzX1BpbmF0YV9NaWxpZXVfbGFuZHNjYXBlXzIuanBnPzE3MTgwMDM1NTA"
+                alt="Piñata cofre DIY">
+            <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg"
+                alt="Piñata hecha a mano colorida">
+        </div>
+    </div>
+
+    <!-- Resto del contenido (about, productos destacados, testimonios, footer) igual que antes -->
+    <div class="container">
+        <section class="about">
+            <h2>Sobre Nosotros</h2>
+            <p>En <strong>Happy Children</strong> llevamos más de 10 años llenando de alegría las fiestas infantiles con
+                nuestras piñatas hechas a mano. Creemos que cada celebración debe ser única, por eso diseñamos piñatas
+                personalizadas y ofrecemos una gran variedad de estilos para que cada niño viva un momento inolvidable.
+            </p>
+            <p>Nuestro compromiso es ofrecer calidad, creatividad y diversión en cada producto. <strong>¡Queremos ser
+                    parte de tus recuerdos más felices!</strong></p>
+        </section>
+
+        <section class="products">
+            <h2>🎉 Productos Destacados</h2>
+            <div class="product-card">
+                <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg"
+                    alt="Piñata Colorida">
+                <div class="product-info">
+                    <h3>Piñata Colorida</h3>
+                    <div class="price">$60.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://m.media-amazon.com/images/I/81dak1pT73L.jpg" alt="Luces LED de Colores">
+                <div class="product-info">
+                    <h3>Luces LED de Colores</h3>
+                    <div class="price">$55.000</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="testimonials">
+            <h2>💬 Testimonios</h2>
+            <div class="testimonial">
+                <p>"Las mejores piñatas, súper resistentes y hermosas. A mis hijos les encantaron."</p>
+                <div class="author">- María Gómez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Hicieron mi fiesta inolvidable, todo lo compré aquí. 100% recomendado."</p>
+                <div class="author">- Andrea Torres</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-info">
+                <h3>Happy Children</h3>
+                <p>📍 Dirección: Calle Fiestas #123</p>
+                <p>📞 Teléfono: +57 300 123 4567</p>
+                <p>✉️ Email: contacto@happychildren.com</p>
+            </div>
+            <div class="social">
+                <h4>Síguenos</h4>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+            <p>&copy; 2025 Happy Children - Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
