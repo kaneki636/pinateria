@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #eef2f7;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .container {
+            margin-top: 30px;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            background: #17a2b8;
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: bold;
+        }
+
+        .btn-action {
+            margin-right: 5px;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f8ff;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #34495e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mb-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-info"><i class="fas fa-shipping-fast"></i> Gestión de Pedidos</h2>
+            <a href="/dashboard" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i> Volver al
+                Dashboard</a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-clipboard-list me-2"></i>
+                <span
+                    th:text="${pedido.id_pedido != null ? (readonly ? 'Detalles del Pedido' : 'Editar Pedido') : 'Nuevo Pedido'}">Formulario</span>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/pedidos/guardar}" method="post" th:object="${pedido}">
+                    <input type="hidden" th:field="*{id_pedido}" />
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Pedido #</label>
+                            <input type="text" class="form-control" th:field="*{numero_pedido}"
+                                th:disabled="${readonly}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cliente</label>
+                            <select class="form-select" name="cliente.id_cliente" th:disabled="${readonly}" required>
+                                <option value="">Seleccione...</option>
+                                <option th:each="c : ${listaClientes}" th:value="${c.id_cliente}"
+                                    th:text="${c.nombres + ' ' + c.apellidos}"
+                                    th:selected="${pedido.cliente != null and pedido.cliente.id_cliente == c.id_cliente}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Pedido</label>
+                            <input type="date" class="form-control" th:field="*{fecha_pedido}" th:disabled="${readonly}"
+                                required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Entrega Esperada</label>
+                            <input type="date" class="form-control" th:field="*{fecha_entrega_esperada}"
+                                th:disabled="${readonly}">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Dirección Entrega</label>
+                            <input type="text" class="form-control" th:field="*{direccion_entrega}"
+                                th:disabled="${readonly}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Subtotal</label>
+                            <input type="number" step="0.01" class="form-control" th:field="*{subtotal}"
+                                th:disabled="${readonly}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Total</label>
+                            <input type="number" step="0.01" class="form-control" th:field="*{total}"
+                                th:disabled="${readonly}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select" th:field="*{estado}" th:disabled="${readonly}">
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="En Preparación">En Preparación</option>
+                                <option value="Enviado">Enviado</option>
+                                <option value="Entregado">Entregado</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <label class="form-label">Observaciones</label>
+                            <textarea class="form-control" th:field="*{observaciones}" rows="2"
+                                th:disabled="${readonly}"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <a href="/pedidos" class="btn btn-secondary me-2" th:if="${pedido.id_pedido != null}">Cancelar /
+                            Nuevo</a>
+                        <button type="submit" class="btn btn-success" th:if="${!readonly}">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+
+                <!-- TABLA DE DETALLES (Solo visible en modo VER) -->
+                <div th:if="${readonly and detalles != null}" class="mt-4">
+                    <h5 class="border-bottom pb-2">📦 Productos en este Pedido</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unit.</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="d : ${detalles}">
+                                    <td th:text="${d.producto?.nombre}">Producto</td>
+                                    <td th:text="${d.cantidad}">0</td>
+                                    <td th:text="${d.precio_unitario}">0.00</td>
+                                    <td th:text="${d.subtotal}">0.00</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(detalles)}">
+                                    <td colspan="4" class="text-center text-muted">No hay detalles registrados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <form class="mb-4" action="/pedidos/buscar" method="get">
+            <div class="input-group">
+                <input type="text" name="busqueda" class="form-control" placeholder="Buscar por número o cliente..."
+                    required>
+                <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-list me-2"></i> Listado de Pedidos
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Pedido #</th>
+                                <th>Cliente</th>
+                                <th>Fecha</th>
+                                <th>Entrega</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${listaPedidos}">
+                                <td th:text="${p.id_pedido}"></td>
+                                <td th:text="${p.numero_pedido}"></td>
+                                <td th:text="${p.cliente?.nombres + ' ' + p.cliente?.apellidos}"></td>
+                                <td th:text="${p.fecha_pedido}"></td>
+                                <td th:text="${p.fecha_entrega_esperada}"></td>
+                                <td th:text="${p.total}"></td>
+                                <td>
+                                    <span class="badge bg-warning text-dark" th:text="${p.estado}"></span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/pedidos/ver/{id}(id=${p.id_pedido})}"
+                                        class="btn btn-sm btn-info text-white btn-action" title="Ver">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{/pedidos/editar/{id}(id=${p.id_pedido})}"
+                                        class="btn btn-sm btn-warning btn-action" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a th:href="@{/pedidos/eliminar/{id}(id=${p.id_pedido})}"
+                                        class="btn btn-sm btn-danger btn-action"
+                                        onclick="return confirm('¿Seguro que desea eliminar este pedido?')"
+                                        title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(listaPedidos)}">
+                                <td colspan="8" class="text-center text-muted p-4">No hay pedidos registrados.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

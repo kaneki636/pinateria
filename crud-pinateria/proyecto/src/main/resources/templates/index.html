@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Children - Piñatería</title>
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 (Added for Dropdown functionality) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Tus estilos existentes (los mismos que tenías) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff8e1;
+            background-image: url('/images/background_pinata.png');
+            background-size: 400px;
+            background-repeat: repeat;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(216, 27, 96, 0.95);
+            /* Festive Pink with transparency */
+            color: white;
+            padding: 0.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0px #ff9800;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            /* More fun font */
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover {
+            background: white;
+            color: #d81b60;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Hero Section with Carousel merged */
+        .hero-container {
+            position: relative;
+            margin-top: 0;
+            /* Attach to header */
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-bottom: 5px solid #ff9800;
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .slides {
+            display: flex;
+            width: 700%;
+            animation: slideSlow 60s infinite linear;
+            /* Smooth continuous flow */
+        }
+
+        .slides img {
+            width: calc(100% / 7);
+            height: 600px;
+            object-fit: cover;
+        }
+
+        @keyframes slideSlow {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+
+            /* Adjust for infinite loop illusion */
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(3px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            width: 80%;
+            max-width: 800px;
+        }
+
+        .hero-overlay h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 0 #d81b60;
+        }
+
+        .hero-overlay p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-cta {
+            background: #ff9800;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-block;
+        }
+
+        .btn-cta:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.4);
+            background: #f57c00;
+        }
+
+        /* Resto de estilos (about, products, testimonials, footer) igual que antes */
+        section {
+            padding: 5rem 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            margin: 3rem auto;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(216, 27, 96, 0.1);
+            /* Pink shadow */
+            max-width: 1200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 2.5rem;
+            color: #d81b60;
+            /* Pink */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 5px;
+            background: #ff9800;
+            margin: 10px auto 0;
+            border-radius: 10px;
+        }
+
+        .about {
+            text-align: center;
+            font-size: 1.3rem;
+            line-height: 2;
+        }
+
+        .about strong {
+            color: #d81b60;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.4s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .product-info h3 {
+            color: #d81b60;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ff9800;
+            /* Orange price */
+            text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial {
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 15px;
+            font-style: italic;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: background 0.3s;
+        }
+
+        .testimonial:hover {
+            background: #a0e6ff;
+        }
+
+        .testimonial p {
+            margin-bottom: 1rem;
+        }
+
+        .author {
+            font-weight: bold;
+            text-align: right;
+            color: #007bff;
+        }
+
+        footer {
+            background: #d81b60;
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .social a {
+            color: white;
+            font-size: 2.2rem;
+            margin: 0 1.2rem;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .social a:hover {
+            color: #ff9800;
+            transform: rotate(15deg) scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links a {
+                margin-left: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .slides img {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Happy Children 🎉</div>
+                <div class="nav-links">
+                    <a th:href="@{/}" href="index.html">Inicio</a>
+                    <a th:href="@{/cart/catalogo}">Productos</a>
+
+                    <!-- Guest: Show Login/Register -->
+                    <span sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/login}" href="login.html">Iniciar sesión</a>
+                        <a th:href="@{/register}" href="registro.html">Crear cuenta</a>
+                    </span>
+
+                    <!-- Auth: Show Profile Dropdown -->
+                    <span sec:authorize="isAuthenticated()" class="dropdown ms-3">
+                        <a class="dropdown-toggle text-white text-decoration-none fw-bold" href="#" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false"
+                            style="background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 20px;">
+                            <i class="fas fa-user-circle me-1"></i> <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end mt-2"
+                            style="border-radius: 15px; border:none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                            <li>
+                                <h6 class="dropdown-header text-primary">Mi Cuenta</h6>
+                            </li>
+                            <li class="px-3 py-1 text-muted small">
+                                <i class="fas fa-envelope me-1"></i> <span sec:authentication="name">email</span>
+                            </li>
+                            <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Ir
+                                    al Dashboard</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item text-danger fw-bold">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section with Carousel -->
+    <div class="hero-container">
+        <div class="carousel">
+            <div class="slides">
+                <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg"
+                    alt="Piñata Colorida">
+                <img src="https://m.media-amazon.com/images/S/aplus-media-library-service-media/7a40e301-9863-4edf-a684-fbfd3d9c4203.__CR0,0,970,600_PT0_SX970_V1___.jpg"
+                    alt="Fiesta">
+                <img src="https://media.istockphoto.com/id/475991424/photo/little-girl-hitting-pinata-at-birthday-party-in-suburb-backyard.jpg?s=612x612&w=0&k=20&c=zeJRwrwD8jVc6KUQ6pGK4p2NLYFZ0C32BF97vuq8UtE="
+                    alt="Cumpleaños">
+                <img src="https://media.istockphoto.com/id/619970302/photo/kids-playing-with-birthday-pinata-in-decorated-garden.jpg?s=612x612&w=0&k=20&c=dd8bWoM6wRRNFhSK_oU0AIWcrGdtBTTPlqSL9fky6F4="
+                    alt="Juegos">
+                <img src="https://playtivities.com/wp-content/uploads/2020/08/1-diy-pinatas-for-children-birthday-party-fb.jpg"
+                    alt="DIY">
+                <img src="https://e.staedtlercdn.com/images/V37ATSiC7OfmkTpeUunFdidWZVCp8m27cD9DVk_YDTs/w:1120/h:630/fn:Y3NtX1R1dG9yaWFsX05vcmlzX1BpbmF0YV9NaWxpZXVfbGFuZHNjYXBlXzJfNDc3YTRmYzg3OQ:t/cb:8a3587ab285213e2cb7893b1eb584dd56f05b6b7/el:1/fq:jpeg:85:avif:70:webp:80/c:4555.44:2561.4392803598:fp:0.4995:0.49925037481259/rt:force/aHR0cHM6Ly9lLnN0YWVkdGxlcmNkbi5jb20vZmlsZWFkbWluL3VzZXJfdXBsb2FkL0NvbnRlbnQvQXJ0aWNsZXMvSTQyNy1TZWxmbWFkZS1jaGVzdC1waW5hdGEtRElZLWlkZWEtZm9yLWFuLXVuZm9yZ2V0dGFibGUtY2hpbGRyZW5zLWJpcnRoZGF5LXBhcnR5L1R1dG9yaWFsX05vcmlzX1BpbmF0YV9NaWxpZXVfbGFuZHNjYXBlXzIuanBnPzE3MTgwMDM1NTA"
+                    alt="Manualidades">
+                <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg" alt="Repeat">
+            </div>
+        </div>
+
+        <div class="hero-overlay">
+            <h1>¡Celebra con Happy Children! 🪅</h1>
+            <p>Hacemos de tu fiesta un momento mágico e inolvidable con las mejores piñatas y decoraciones.</p>
+            <a href="/cart/catalogo" class="btn-cta">Ver Catálogo <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Resto del contenido (about, productos destacados, testimonios, footer) igual que antes -->
+    <div class="container">
+        <section class="about">
+            <h2>Sobre Nosotros</h2>
+
+            <p>En <strong>Happy Children</strong> llevamos más de 10 años llenando de alegría las fiestas infantiles con
+                nuestras piñatas hechas a mano. Creemos que cada celebración debe ser única, por eso diseñamos piñatas
+                personalizadas y ofrecemos una gran variedad de estilos para que cada niño viva un momento inolvidable.
+            </p>
+            <p>Nuestro compromiso es ofrecer calidad, creatividad y diversión en cada producto. <strong>¡Queremos ser
+                    parte de tus recuerdos más felices!</strong></p>
+        </section>
+
+        <section class="products">
+            <h2>🎉 Productos Destacados</h2>
+            <div class="product-card">
+                <img src="https://m.media-amazon.com/images/I/81Wa8mJ7HeL._AC_UF894,1000_QL80_.jpg"
+                    alt="Piñata Colorida">
+                <div class="product-info">
+                    <h3>Piñata Colorida</h3>
+                    <div class="price">$60.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://i.etsystatic.com/24450055/r/il/8a578d/3553315563/il_570xN.3553315563_nngf.jpg"
+                    alt="Pack de Globos Festivos">
+                <div class="product-info">
+                    <h3>Pack de Globos Festivos</h3>
+                    <div class="price">$20.000</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://m.media-amazon.com/images/I/81dak1pT73L.jpg" alt="Luces LED de Colores">
+                <div class="product-info">
+                    <h3>Luces LED de Colores</h3>
+                    <div class="price">$55.000</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="testimonials">
+            <h2>💬 Testimonios</h2>
+            <div class="testimonial">
+                <p>"Las mejores piñatas, súper resistentes y hermosas. A mis hijos les encantaron."</p>
+                <div class="author">- María Gómez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Excelente atención y productos de calidad. Recomiendo totalmente Happy Children."</p>
+                <div class="author">- Juan Pérez</div>
+            </div>
+            <div class="testimonial">
+                <p>"Hicieron mi fiesta inolvidable, todo lo compré aquí. 100% recomendado."</p>
+                <div class="author">- Andrea Torres</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-info">
+                <h3>Happy Children</h3>
+                <p>📍 Dirección: Calle Fiestas #123</p>
+                <p>📞 Teléfono: +57 300 123 4567</p>
+                <p>✉️ Email: contacto@happychildren.com</p>
+            </div>
+            <div class="social">
+                <h4>Síguenos</h4>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+            <p>&copy; 2025 Happy Children - Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Background static logic handled by CSS
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

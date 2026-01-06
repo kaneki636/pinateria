@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - La Mejor Piñatería 🎉</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Fondo festivo (Light Theme) */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff8e1;
+            background-image: url('/images/background_pinata.png');
+            background-size: 400px;
+            background-repeat: repeat;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin: 0;
+            text-shadow: 2px 2px 0px #ff9800;
+            /* Orange shadow */
+            color: #d81b60;
+            /* Pink title */
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 40px 0 20px;
+            color: #d81b60;
+            font-weight: bold;
+        }
+
+        /* Contenedores */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* NUEVA SECCIÓN DE BOTONES */
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .action-btn {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 250px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s;
+            text-decoration: none;
+            color: #333;
+            display: block;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(216, 27, 96, 0.2);
+            /* Pink glow */
+        }
+
+        .action-btn img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            /* Removed inverted filter to show original colors */
+        }
+
+        .action-btn h3 {
+            font-size: 1.6em;
+            margin: 0;
+            color: #444;
+        }
+
+        /* Carrusel de productos */
+        .carousel {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            position: relative;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.8em;
+            color: #d81b60;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Botón interactivo */
+        .action {
+            text-align: center;
+            margin: 60px 0;
+        }
+
+        button {
+            font-size: 1.8em;
+            padding: 20px 40px;
+            background: #ff9800;
+            /* Orange */
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.4);
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #f57c00;
+            transform: scale(1.1);
+        }
+
+        /* Confeti canvas */
+        canvas#confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Sección de gráficas */
+        .charts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin: 60px 0;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h3 {
+            color: #333;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #d81b60;
+            color: white;
+            margin-top: 50px;
+        }
+
+        footer p {
+            color: white;
+        }
+
+        /* Specific adjustments for SVGs if needed */
+        /* Since background is light, keep SVGs as is or darken them? 
+           The SVGs have stroke="#0088ff" which is visible on white. */
+    </style>
+</head>
+
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <header>
+        <h1>🎉 La Mejor Piñatería 🎉</h1>
+        <p>Dashboard de Ventas y Productos</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Accesos Rápidos</h2>
+        <div class="buttons">
+            <!-- Productos -->
+            <a href="/productos" class="action-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/263/263142.png" alt="Productos">
+                <h3>Productos <span class="badge bg-warning text-dark" th:text="${cantProductos}">0</span></h3>
+            </a>
+            <!-- Categorías de producto -->
+            <a href="/categorias" class="action-btn">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjciIGhlaWdodD0iNyIgLz48cmVjdCB4PSIxNCIgeT0iMyIgd2lkdGg9IjciIGhlaWdodD0iNyIgLz48cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIC8+PHJlY3QgeD0iMyIgeT0iMTQiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIC8+PC9zdmc+"
+                    style="background: #2196f3; border-radius: 50%; padding: 10px;" alt="Categorías">
+                <h3>Categorías</h3>
+            </a>
+            <!-- Gestión de clientes -->
+            <a href="/clientes" class="action-btn">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDg4ZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTggMTVjLTMuODkgMC02IDMuMTEtNiA3czIuMTEgNyA2IDcgNi0zLjExIDYtNy0yLjExLTctNi03eiIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMTAiIHI9IjMiLz48cGF0aCBkPSJNMTIgMTVjLTIuNjcgMC01IDMuMzMtNSA3czIuMzMgNyA1IDcgNS0zLjMzIDUtNy0yLjMzLTctNS03eiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTAiIHI9IjMiLz48L3N2Zz4="
+                    alt="Clientes">
+                <h3>Clientes <span class="badge bg-success" th:text="${cantClientes}">0</span></h3>
+            </a>
+            <!-- Gestión de empleados -->
+            <a href="/empleados" class="action-btn">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDg4ZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTQgMTVjLTIuNjcgMC00IDMuMzMtNCA3czEuMzMgNyA0IDcgNC0zLjMzIDQtNy0xLjMzLTctNC03eiIvPjxjaXJjbGUgY3g9IjE0IiBjeT0iMTAiIHI9IjIiLz48cGF0aCBkPSJNMTAgMTVjLTIuMjEgMC0zIDMuNzktMyA3czAuNzkgNyAzIDcgMy0zLjc5IDMtNy0uNzktNy0zLTd6Ii8+PGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iMiIvPjxwYXRoIGQ9Ik0yMCAxN2g0Ii8+PHBhdGggZD0iTTQgMTdoNCIvPjxwYXRoIGQ9Ik0yMiAxM2gtNCIvPjxwYXRoIGQ9Ik02IDEzaC00Ii8+PC9zdmc+"
+                    alt="Empleados">
+                <h3>Empleados <span class="badge bg-info" th:text="${cantEmpleados}">0</span></h3>
+            </a>
+            <!-- Gestión de ventas -->
+            <a href="/ventas" class="action-btn">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDg4ZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjIxIiByPSIyIi8+PGNpcmNsZSBjeD0iMjIiIGN5PSIyMSIgcj0iMiIvPjxwYXRoIGQ9Ik0yMyAxMHYtMmwtNS01LTUtNS0zIDN2NGgtM3YyaDR2NGwzIDN6Ii8+PC9zdmc+"
+                    alt="Ventas">
+                <h3>Ventas <span class="badge bg-danger" th:text="${cantVentas}">0</span></h3>
+            </a>
+            <!-- Gestión de Roles -->
+            <a href="/roles" class="action-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/1256/1256650.png" alt="Roles"
+                    style="width: 80px; height: 80px; margin-bottom: 15px;">
+                <h3>Roles <span class="badge bg-secondary" th:text="${cantRoles}">0</span></h3>
+            </a>
+
+            <!-- Reporte PDF -->
+            <a href="/reportes/ventas/pdf" class="action-btn" target="_blank">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/PDF_file_icon.svg/1667px-PDF_file_icon.svg.png"
+                    alt="PDF">
+                <h3>Reporte Ventas</h3>
+            </a>
+
+            <!-- Cerrar Sesion -->
+            <form th:action="@{/logout}" method="post" id="logoutForm" class="action-btn"
+                style="background: white; border: 1px solid red; cursor: pointer;"
+                onclick="document.getElementById('logoutForm').submit();">
+                <img src="https://cdn-icons-png.flaticon.com/512/126/126467.png" alt="Salir">
+                <h3 class="text-danger">Cerrar Sesión</h3>
+            </form>
+        </div>
+
+        <!-- Sección de gráficas -->
+        <h2>Análisis Visual de Ventas, Pedidos y Clientes</h2>
+        <div class="charts">
+            <div class="chart-container">
+                <h3 style="text-align:center;">Ventas por Categoría 🍬</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 style="text-align:center;">Ventas Mensuales 📊</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 style="text-align:center;">Estado de Pedidos 🎊</h3>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </div>
+
+        <h2>Piñatas Más Populares</h2>
+        <div class="carousel">
+            <div class="slides" id="slides">
+                <!-- Las imágenes se insertan aquí con JS -->
+            </div>
+        </div>
+
+        <div class="action">
+            <button id="romperBtn">¡Rompe la Piñata! 🎊</button>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>© 2025 La Mejor Piñatería - ¡Siempre llena de dulces y alegría!</p>
+    </footer>
+
+    <script>
+        // Carrusel automático y Confeti (se mantiene igual)
+        const images = [
+            { url: "https://m.media-amazon.com/images/I/71LIO04hrlL._AC_UF894,1000_QL80_.jpg", caption: "Piñata Arcoíris 🌈" },
+            { url: "https://m.media-amazon.com/images/I/81ujo-jMMoL._AC_UF894,1000_QL80_.jpg", caption: "Estrella Tradicional Mexicana ⭐" },
+            { url: "https://m.media-amazon.com/images/I/81-1q8zMmhL._AC_UF894,1000_QL80_.jpg", caption: "Llena de Dulces Mexicanos 🍬" }
+        ];
+
+        const slidesContainer = document.getElementById('slides');
+        images.forEach(img => {
+            const slide = document.createElement('div');
+            slide.classList.add('slide');
+            slide.innerHTML = `
+                <img src="${img.url}" alt="Piñata">
+                <div class="slide-caption">${img.caption}</div>
+            `;
+            slidesContainer.appendChild(slide);
+        });
+
+        let currentSlide = 0;
+        const totalSlides = images.length;
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }
+        setInterval(nextSlide, 4000);
+
+        // Confeti (Copiado de la lógica existente)
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const confetti = [];
+        const colors = ['#ff0000', '#ffeb3b', '#00ff00', '#00ffff', '#ff00ff', '#ffa500'];
+
+        function createConfetti() {
+            for (let i = 0; i < 200; i++) {
+                confetti.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height, size: Math.random() * 10 + 5, speedY: Math.random() * 5 + 3, speedX: Math.random() * 6 - 3, color: colors[Math.floor(Math.random() * colors.length)] });
+            }
+        }
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confetti.forEach((c, i) => {
+                c.y += c.speedY; c.x += c.speedX;
+                ctx.fillStyle = c.color; ctx.fillRect(c.x, c.y, c.size, c.size);
+                if (c.y > canvas.height) confetti.splice(i, 1);
+            });
+            if (confetti.length > 0) requestAnimationFrame(drawConfetti);
+        }
+        document.getElementById('romperBtn').addEventListener('click', () => { createConfetti(); drawConfetti(); });
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+        // Gráficas con JS - ACTUALIZADAS PARA FONDO CLARO (Etiquetas oscuras)
+        const chartTextColor = '#444';
+
+        new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Piñatas Temáticas', 'Dulces Surtidos', 'Accesorios Fiesta', 'Piñatas Personalizadas'],
+                datasets: [{ data: [45, 30, 15, 10], backgroundColor: ['#d81b60', '#ff9800', '#4caf50', '#2196f3'], borderWidth: 2, borderColor: '#fff' }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                datasets: [{ label: 'Ventas ($)', data: [22000, 32000, 38000, 45000, 41000, 48000], backgroundColor: '#ff9800', borderColor: '#d81b60', borderWidth: 2 }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: chartTextColor } },
+                    x: { ticks: { color: chartTextColor } }
+                },
+                plugins: { legend: { labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Completados', 'Pendientes', 'En Preparación'],
+                datasets: [{ data: [75, 12, 13], backgroundColor: ['#4caf50', '#ff9800', '#d81b60'], borderWidth: 2, borderColor: '#fff' }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } }
+            }
+        });
+    </script>
+</body>
+
+</html>

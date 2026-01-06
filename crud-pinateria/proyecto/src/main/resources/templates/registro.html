@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario - Happy Children 🎉</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Todo tu estilo exactamente igual, no toqué ni un píxel */
+        body {
+            background-color: #fff8e1;
+            background-image: url('/images/background_pinata.png');
+            background-size: 400px;
+            background-repeat: repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: #d81b60;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #d81b60;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .form-control {
+            padding-left: 45px;
+            padding-right: 45px;
+            border-radius: 50px;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+            height: 50px;
+        }
+
+        .form-control:focus {
+            border-color: #d81b60;
+            box-shadow: 0 0 0 0.2rem rgba(216, 27, 96, 0.25);
+        }
+
+        .show-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #d81b60;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .btn-submit {
+            background: #d81b60;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            background: #ad1457;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(216, 27, 96, 0.4);
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .valid {
+            color: #d81b60;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 576px) {
+            .card {
+                margin: 20px;
+            }
+
+            .card-header {
+                font-size: 1.5rem;
+            }
+        }
+
+        .btn-home-container {
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-home-custom {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-home-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+            color: white;
+            background: #f57c00;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8 col-sm-10">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-plus me-2"></i> Crear Nuevo Usuario
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="registerForm" th:action="@{/register}" method="POST" onsubmit="return validateForm()">
+                            <div class="form-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" name="firstname" class="form-control" placeholder="Nombre"
+                                    required />
+                            </div>
+
+                            <div class="form-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" name="lastname" class="form-control" placeholder="Apellido"
+                                    required />
+                            </div>
+
+                            <div class="form-group">
+                                <i class="fas fa-id-card"></i>
+                                <input type="number" name="numeroDocumento" class="form-control"
+                                    placeholder="Número de Documento" required />
+                            </div>
+
+                            <div class="form-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" name="email" class="form-control" placeholder="Correo electrónico"
+                                    required />
+                            </div>
+
+                            <div class="form-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" name="password" class="form-control"
+                                    placeholder="Contraseña" required />
+                                <span class="show-password" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                                <div id="passwordError" class="error"></div>
+                                <div id="passwordValid" class="valid"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="confirmPassword" class="form-control"
+                                    placeholder="Confirmar contraseña" required />
+                                <span class="show-password" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                                <div id="confirmError" class="error"></div>
+                            </div>
+
+                            <button type="submit" class="btn-submit" onclick="rippleEffect(event)">
+                                <i class="fas fa-user-plus me-2"></i> Crear Usuario
+                            </button>
+                        </form>
+
+                        <!-- Enlace corregido para ir al login sin validación -->
+                        <div class="text-center mt-3">
+                            <a href="/login" class="text-decoration-none">
+                                <i class="fas fa-sign-in-alt me-1"></i> ¿Ya tienes cuenta? Inicia sesión
+                            </a>
+                        </div>
+
+                        <div class="btn-home-container">
+                            <a th:href="@{/}" class="btn-home-custom">
+                                <i class="fas fa-home"></i> Volver al inicio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Todo tu script original exactamente igual hasta aquí
+        function togglePassword(id) {
+            const field = document.getElementById(id);
+            const icon = field.nextElementSibling.querySelector('i');
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        document.getElementById('password').addEventListener('input', validatePassword);
+        document.getElementById('confirmPassword').addEventListener('input', validateConfirm);
+
+        function validatePassword() {
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('passwordError');
+            const validDiv = document.getElementById('passwordValid');
+
+            if (password.length < 7) {
+                errorDiv.textContent = "La contraseña debe tener al menos 7 caracteres";
+                validDiv.textContent = "";
+                return false;
+            } else if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+                errorDiv.textContent = "Debe contener letras y números";
+                validDiv.textContent = "";
+                return false;
+            } else {
+                errorDiv.textContent = "";
+                validDiv.textContent = "✓ Contraseña segura";
+                return true;
+            }
+        }
+
+        function validateConfirm() {
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('confirmError');
+
+            if (confirm && password !== confirm) {
+                errorDiv.textContent = "Las contraseñas no coinciden";
+                return false;
+            } else {
+                errorDiv.textContent = "";
+                return true;
+            }
+        }
+
+        function validateForm() {
+            return validatePassword() && validateConfirm();
+        }
+
+        function rippleEffect(e) {
+            const button = e.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+
+            ripple.classList.add('ripple');
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+
+            button.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Nueva función: solo permite ir a login si todo está perfecto
+        function goToLoginIfValid() {
+            const allFieldsFilled =
+                document.querySelector('input[name="firstname"]').value.trim() !== "" &&
+                document.querySelector('input[name="lastname"]').value.trim() !== "" &&
+                document.querySelector('input[name="email"]').value.trim() !== "" &&
+                validatePassword() && validateConfirm();
+
+            if (allFieldsFilled) {
+                window.location.href = "/login";  // o la ruta que tengas en tu controlador
+                return false;  // evita que el <a> haga su acción por defecto
+            } else {
+                alert("Completa todos los campos correctamente antes de ir a iniciar sesión");
+                return false;  // se queda en la página
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

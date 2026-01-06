@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Carrito de Compras</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Fix dropdown bootstrap/popper conflict */
+        .dropdown-menu[data-bs-popper] {
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            margin-top: 15px !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff8e1;
+            background-image: url('/images/background_pinata.png');
+            background-size: 400px;
+            background-repeat: repeat;
+            padding-top: 50px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(216, 27, 96, 0.15);
+            /* Pink shadow */
+        }
+
+        h2,
+        h4 {
+            color: #d81b60;
+            font-weight: 800;
+        }
+
+        .table thead {
+            background-color: #d81b60;
+            color: white;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #fff0f5;
+        }
+
+        .total {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ff9800;
+            /* Orange */
+            text-align: right;
+            text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-payment {
+            background: #d81b60;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-payment:hover {
+            background: #ad1457;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-continue {
+            background: #ff9800;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: bold;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-continue:hover {
+            background: #f57c00;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.2) rotate(15deg);
+            color: white;
+        }
+
+        .dynamic-field {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="fas fa-shopping-cart text-primary"></i> Tu Carrito</h2>
+
+            <div class="d-flex align-items-center">
+                <a href="/cart/catalogo" class="btn btn-outline-secondary me-3">Seguir Comprando</a>
+
+                <!-- Auth: Show Profile Dropdown -->
+                <span sec:authorize="isAuthenticated()" class="dropdown">
+                    <a class="dropdown-toggle text-decoration-none fw-bold text-white" href="#" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false" data-bs-display="static"
+                        style="background: #d81b60; padding: 8px 15px; border-radius: 20px;">
+                        <i class="fas fa-user-circle me-1"></i> <span sec:authentication="name">User</span>
+                    </a>
+                    <ul class="dropdown-menu shadow-lg"
+                        style="margin-top: 15px !important; left: 50% !important; transform: translateX(-50%) !important; right: auto !important; width: max-content; border-radius: 15px; border:none;">
+                        <li>
+                            <h6 class="dropdown-header text-primary">Mi Cuenta</h6>
+                        </li>
+                        <li class="px-3 py-1 text-muted small">
+                            <i class="fas fa-envelope me-1"></i> <span sec:authentication="name">email</span>
+                        </li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Ir
+                                al Dashboard</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger fw-bold">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </span>
+            </div>
+        </div>
+
+        <div th:if="${items.empty}" class="alert alert-info">
+            Tu carrito está vacío. <a href="/cart/catalogo">Ir a comprar</a>
+        </div>
+
+        <div th:unless="${items.empty}">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.producto.nombre}" style="font-weight: 600;"></td>
+                        <td th:text="${'$' + #numbers.formatDecimal(item.producto.precio_venta, 1, 0, 'POINT')}">
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border" style="font-size: 1rem;"
+                                th:text="${item.cantidad}"></span>
+                        </td>
+                        <td th:text="${'$' + #numbers.formatDecimal(item.subtotal, 1, 0, 'POINT')}"
+                            style="color: #ff9800; font-weight: bold;"></td>
+                        <td class="text-center">
+                            <a th:href="@{/cart/remove/{id}(id=${item.producto.id_producto})}" class="btn-delete"
+                                title="Eliminar del carrito">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="total mb-4">
+                Total a Pagar: <span style="color: #ff9800;"
+                    th:text="${'$' + #numbers.formatDecimal(total, 1, 0, 'POINT')}"></span>
+            </div>
+
+            <hr>
+
+            <h4 class="mb-3"><i class="fas fa-cash-register me-2"></i>Finalizar Compra</h4>
+
+            <!-- Link to login if not authenticated (This logic should be handled by controller/security, but added visually if needed) -->
+            <div sec:authorize="!isAuthenticated()" class="alert alert-warning">
+                <i class="fas fa-lock me-2"></i> Debes <a href="/login" class="alert-link">Inicia Sesión</a> o <a
+                    href="/register" class="alert-link">Crear una Cuenta</a> para completar tu compra.
+            </div>
+
+            <form th:action="@{/cart/checkout}" method="post" sec:authorize="isAuthenticated()">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nombre Completo</label>
+                        <input type="text" name="clienteNombre" class="form-control rounded-pill" required
+                            placeholder="Ej: Juan Perez">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Documento de Identidad</label>
+                        <input type="text" name="clienteDoc" class="form-control rounded-pill" required
+                            placeholder="Ej: 12345678">
+                    </div>
+
+                    <div class="col-md-12">
+                        <hr class="my-3" style="border-top: 2px dashed #d81b60;">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Método de Pago</label>
+                        <select name="metodoPago" id="metodoPago" class="form-select rounded-pill" required
+                            onchange="togglePaymentFields()">
+                            <option value="" disabled selected>Selecciona una opción...</option>
+                            <option value="Nequi">Nequi</option>
+                            <option value="DaviPlata">DaviPlata</option>
+                            <option value="Bancolombia">Bancolombia</option>
+                            <option value="TarjetaCredito">Tarjeta de Crédito</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Fields -->
+                    <div class="col-md-6 dynamic-field" id="fieldPhone">
+                        <label class="form-label fw-bold">Número de Celular (Nequi)</label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-start-pill bg-white"><i
+                                    class="fas fa-mobile-alt text-primary"></i></span>
+                            <input type="tel" name="phoneNumber" class="form-control rounded-end-pill"
+                                placeholder="300 123 4567">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 dynamic-field" id="fieldAccount">
+                        <label class="form-label fw-bold">Número de Cuenta / Tarjeta</label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-start-pill bg-white"><i
+                                    class="fas fa-credit-card text-primary"></i></span>
+                            <input type="text" name="accountNumber" class="form-control rounded-end-pill"
+                                placeholder="0000 0000 0000 0000">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-end">
+                    <a href="/cart/catalogo" class="btn btn-continue me-2">
+                        <i class="fas fa-arrow-left me-2"></i>Seguir Comprando
+                    </a>
+                    <button type="submit" class="btn btn-payment btn-lg">
+                        <i class="fas fa-check-circle me-2"></i> Pagar Ahora
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePaymentFields() {
+            const metodo = document.getElementById('metodoPago').value;
+            const fieldPhone = document.getElementById('fieldPhone');
+            const fieldAccount = document.getElementById('fieldAccount');
+
+            // Reset
+            fieldPhone.style.display = 'none';
+            fieldAccount.style.display = 'none';
+
+            // Remove required attribute to prevent validation errors on hidden fields
+            fieldPhone.querySelector('input').removeAttribute('required');
+            fieldAccount.querySelector('input').removeAttribute('required');
+
+            if (metodo === 'Nequi') {
+                fieldPhone.style.display = 'block';
+                fieldPhone.querySelector('input').setAttribute('required', 'true');
+            } else if (metodo === 'Bancolombia' || metodo === 'TarjetaCredito' || metodo === 'DaviPlata') {
+                fieldAccount.style.display = 'block';
+                fieldAccount.querySelector('input').setAttribute('required', 'true');
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

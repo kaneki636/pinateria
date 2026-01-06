@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Cliente - Happy Children</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Estilos Festive Theme (Mismos que Index) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff8e1;
+            background-image: url('/images/background_pinata.png');
+            background-size: 400px;
+            background-repeat: repeat;
+            min-height: 100vh;
+        }
+
+        /* Header Estilo Index */
+        header {
+            background: rgba(216, 27, 96, 0.95);
+            /* Pink */
+            color: white;
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0px #ff9800;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-link-custom {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .nav-link-custom:hover {
+            color: #ffccbc;
+            transform: scale(1.05);
+        }
+
+        /* Profile Dropdown Styling */
+        .profile-dropdown .dropdown-toggle {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 8px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s;
+        }
+
+        .profile-dropdown .dropdown-toggle:hover {
+            background: white;
+            color: #d81b60;
+        }
+
+        .dropdown-menu {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: none;
+            overflow: hidden;
+            animation: fadeIn 0.3s;
+        }
+
+        .dropdown-header {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #d81b60;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card Styles */
+        .dashboard-container {
+            margin-top: 50px;
+        }
+
+        .card-menu {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(216, 27, 96, 0.1);
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-menu:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(216, 27, 96, 0.2);
+        }
+
+        .card-menu::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff9800, #d81b60);
+        }
+
+        .icon-box {
+            background: #fff8e1;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: #ff9800;
+            font-size: 2.5rem;
+            transition: all 0.3s;
+            border: 2px solid #ffe0b2;
+        }
+
+        .card-menu:hover .icon-box {
+            background: #ff9800;
+            color: white;
+            transform: rotate(10deg);
+        }
+
+        .card-title {
+            color: #d81b60;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="/" class="logo">Happy Children 🎉</a>
+
+            <nav class="d-flex align-items-center">
+                <a href="/" class="nav-link-custom me-4">Inicio</a>
+                <a href="/cart/catalogo" class="nav-link-custom me-4">Productos</a>
+
+                <!-- Perfil de Usuario Dropdown -->
+                <div class="dropdown profile-dropdown">
+                    <a class="dropdown-toggle text-decoration-none" href="#" role="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                        <i class="fas fa-user-circle me-1"></i> <span sec:authentication="name">Usuario</span>
+                    </a>
+                    <ul class="dropdown-menu shadow-lg"
+                        style="margin-top: 10px; left: 50%; transform: translateX(-50%); right: auto;">
+                        <li>
+                            <h6 class="dropdown-header">Mi Cuenta</h6>
+                        </li>
+                        <li class="px-3 py-1 text-muted small">
+                            <i class="fas fa-envelope me-1"></i> <span
+                                sec:authentication="name">email@ejemplo.com</span>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger fw-bold">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container dashboard-container">
+        <h2 class="text-center mb-5" style="color: #d81b60; font-weight: 800; text-shadow: 1px 1px 0 white;">
+            ¡Hola, <span sec:authentication="name">Cliente</span>! 👋
+        </h2>
+
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-md-5">
+                <div class="card card-menu p-5">
+                    <div class="card-body text-center">
+                        <div class="icon-box">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3 class="card-title h3">Ir al Catálogo</h3>
+                        <p class="text-muted fs-5">Descubre nuestras nuevas piñatas y decoraciones para tu fiesta.</p>
+                        <a href="/cart/catalogo" class="btn btn-primary rounded-pill px-4 mt-2"
+                            style="background-color: #ff9800; border-color: #ff9800;">Ir a Comprar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card card-menu p-5">
+                    <div class="card-body text-center">
+                        <div class="icon-box" style="color: #d81b60; border-color: #f8bbd0; background: #fce4ec;">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <h3 class="card-title h3">Mis Pedidos</h3>
+                        <p class="text-muted fs-5">Revisa el estado de tus compras anteriores.</p>
+                        <a href="/pedidos/mis-pedidos" class="btn btn-primary rounded-pill px-4 mt-2"
+                            style="background-color: #d81b60; border-color: #d81b60;">Ver Mis Pedidos</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="/" class="btn btn-outline-warning text-dark fw-bold rounded-pill px-4"
+                style="background: rgba(255,255,255,0.8);">
+                <i class="fas fa-arrow-left me-2"></i> Volver al Inicio
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
